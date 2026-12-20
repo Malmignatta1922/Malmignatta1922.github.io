@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Malmignatta's Blog</title>
+<title>Your Blog</title>
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,7 +13,7 @@
      FILE MAP  (search for these headings with Ctrl+F)
        PART A · STYLES   → colors, fonts, how everything looks
        PART B · PAGE     → the HTML skeleton (header, footer)
-       PART C · SETTINGS → blog name, reactions, backend link
+       PART C · SETTINGS → blog name, tagline, author
        PART D · ABOUT    → your about text + links
        PART E · QUOTES   → your quotes
        PART F · POSTS    → your blog posts and their tags
@@ -46,8 +46,9 @@
 
   /* ---- header + navigation ---- */
   header{padding:72px 0 40px;text-align:center}
-  .logo{font-family:var(--mono);font-weight:700;font-size:clamp(30px,7vw,46px);letter-spacing:.18em;text-transform:uppercase;background:linear-gradient(90deg,var(--purple),var(--gold),var(--green));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(176,38,255,.45));display:inline-block}
-  .tagline{font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:var(--purple);margin-top:10px;text-transform:lowercase}
+  .logo{font-family:var(--mono);font-weight:700;font-size:clamp(20px,5.6vw,40px);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#C84BFF 0%,#FFD84D 50%,#22FFA8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(176,38,255,.8)) drop-shadow(0 0 22px rgba(176,38,255,.5));display:inline-block}
+  .logo,.logo:hover{color:transparent;text-shadow:none}
+  .tagline{font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:var(--purple);margin-top:10px;text-transform:lowercase;text-shadow:0 0 10px rgba(176,38,255,.6)}
   .rule{height:2px;border:0;margin:36px auto 0;max-width:420px;background:linear-gradient(90deg,transparent,var(--purple),var(--gold),var(--green),transparent);box-shadow:0 0 14px rgba(176,38,255,.5)}
   nav{display:flex;justify-content:center;gap:28px;margin-top:26px;font-family:var(--mono);font-size:13px;letter-spacing:.15em;text-transform:uppercase}
   nav a{color:var(--muted)}
@@ -110,15 +111,6 @@
   article .body li{margin-bottom:6px}
   .back{display:inline-block;margin-top:40px;font-family:var(--mono);font-size:13px;letter-spacing:.1em}
 
-  /* ---- reactions ---- */
-  .react{margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}
-  .react-title{font:12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
-  .react-row{display:flex;gap:10px;flex-wrap:wrap}
-  .rx{display:flex;align-items:center;gap:8px;background:#07070c;border:1px solid var(--line);border-radius:999px;padding:8px 16px;color:var(--text);font:14px var(--mono);cursor:pointer;transition:.2s}
-  .rx:hover{border-color:var(--purple);box-shadow:0 0 14px rgba(176,38,255,.4);transform:translateY(-2px)}
-  .rx.on{border-color:var(--green);color:var(--green);box-shadow:0 0 16px rgba(0,255,156,.45)}
-  .rx-e{font-size:18px}
-
   /* ---- about page ---- */
   .about h1{font-size:30px;margin-bottom:20px;font-weight:600}
   .about p{margin-bottom:20px;color:#c4c4d4}
@@ -154,32 +146,10 @@
 /* ======================= PART C · SETTINGS =======================
    Basic info about your blog. Just change the text between the quotes. */
 const SETTINGS = {
-  name:    "Malmignatta's Blog",                        // shows in the header and the browser tab
+  name:    "Your Blog",                        // shows in the header and the browser tab
   tagline: "thoughts · notes · experiments",   // small text under the name
-  author:  "Malmignatta1922",                              // shows in the footer
+  author:  "you",                              // shows in the footer
 
-  /* REACTIONS (what people can click under a post).
-     - To ADD one:    copy a line, give it a new unique id + an emoji.
-     - To REMOVE one: delete its line.
-     - To RENAME one: change the "label" (the id should stay the same,
-       otherwise old votes stop counting).
-     Each person gets ONE reaction per post (they can switch or undo it). */
-  reactions: [
-    { id: "fire",  emoji: "🔥", label: "fire"        },
-    { id: "heart", emoji: "💜", label: "love"        },
-    { id: "mind",  emoji: "🤯", label: "mind blown"  },
-    { id: "laugh", emoji: "😂", label: "funny"       },
-    { id: "bad",   emoji: "✡️", label: "bad"         },
-    { id: "angry", emoji: "🤬", label: "angry"       },
-  ],
-
-  /* REACTIONS BACKEND (so everyone sees the same counts).
-     GitHub Pages can't store data by itself, so reactions use a free
-     Firebase Realtime Database. Paste its URL here, like:
-        "https://my-blog-default-rtdb.firebaseio.com"
-     Leave it as "" and reactions still work, but only on the visitor's own
-     browser (nobody else sees the counts). Setup steps are in the chat. */
-  firebaseUrl: ""
 };
 
 /* ======================= PART D · ABOUT PAGE =======================
@@ -213,7 +183,7 @@ const QUOTES = [
      3. Change slug, title, date, tags, excerpt and body.
    FIELDS
      slug    → the post's web address. Lowercase, dashes, no spaces,
-               must be UNIQUE, and never change it later (reactions are tied to it).
+               must be UNIQUE, and try not to change it later (old links would break).
      date    → YYYY-MM-DD
      tags    → a list like ["essay", "writing"]
      excerpt → short teaser shown on the home page
@@ -405,10 +375,8 @@ function single(slug) {
       ${metaRow(p, true)}
       <h1>${esc(p.title)}</h1>
       <div class="body">${p.body}</div>
-      <div class="react" id="react"></div>
       <a class="back" href="#/">← all posts</a>
     </article>`;
-  renderReactions(p.slug);
 }
 
 function quotesPage() {
@@ -429,99 +397,6 @@ function about() {
 function notFound() {
   document.title = "Not found · " + SETTINGS.name;
   app.innerHTML = `<section class="about fade"><h1>Nothing here</h1><p>That page doesn't exist.</p><a class="back" href="#/">← all posts</a></section>`;
-}
-
-/* ============ REACTIONS ============
-   One reaction per person per post:
-   - every browser gets a random private ID (saved in localStorage)
-   - the vote is stored as  reactions/<post>/<reaction>/<that ID> = true
-   - picking another reaction MOVES the vote, clicking the same one REMOVES it
-   Honest limit: this is one per BROWSER, not one per human. Someone who clears
-   their browser data or uses a private window can vote again. (Real
-   one-per-person needs a login, e.g. GitHub comments via giscus.) */
-
-let memoryId = null;
-function voterId() {
-  try {
-    let id = localStorage.getItem("blog_voter");
-    if (!id) {
-      id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + Math.random().toString(36).slice(2)).replace(/[^a-z0-9]/gi, "");
-      localStorage.setItem("blog_voter", id);
-    }
-    return id;
-  } catch (e) {
-    return memoryId || (memoryId = "m" + Math.random().toString(36).slice(2));   // storage blocked
-  }
-}
-function getMine() { try { return JSON.parse(localStorage.getItem("blog_mine") || "{}"); } catch (e) { return {}; } }
-function saveMine(m) { try { localStorage.setItem("blog_mine", JSON.stringify(m)); } catch (e) {} }
-
-const dbUrl = () => (SETTINGS.firebaseUrl || "").replace(/\/$/, "");
-
-// how many votes each reaction has on a post
-async function fetchCounts(slug) {
-  const counts = {};
-  SETTINGS.reactions.forEach(r => counts[r.id] = 0);
-  if (!dbUrl()) {                                      // no backend: only count my own vote
-    const mine = getMine()[slug];
-    if (mine in counts) counts[mine] = 1;
-    return counts;
-  }
-  const data = (await (await fetch(`${dbUrl()}/reactions/${slug}.json`)).json()) || {};
-  for (const id in counts) counts[id] = data[id] ? Object.keys(data[id]).length : 0;
-  return counts;
-}
-
-// add (on=true) or remove (on=false) my vote in the database
-async function sendVote(slug, reactionId, on) {
-  if (!dbUrl()) return;
-  await fetch(`${dbUrl()}/reactions/${slug}/${reactionId}/${voterId()}.json`, {
-    method: on ? "PUT" : "DELETE",
-    body: on ? "true" : undefined
-  });
-}
-
-async function renderReactions(slug) {
-  const box = document.getElementById("react");
-  if (!box || !SETTINGS.reactions.length) return;
-
-  let counts = {};
-  SETTINGS.reactions.forEach(r => counts[r.id] = 0);
-  try { counts = await fetchCounts(slug); } catch (e) { /* offline: show zeros */ }
-
-  const draw = () => {
-    const mine = getMine()[slug];
-    box.innerHTML = `
-      <div class="react-title">react</div>
-      <div class="react-row">
-        ${SETTINGS.reactions.map(r => `
-          <button type="button" class="rx ${mine === r.id ? "on" : ""}" data-id="${r.id}" title="${esc(r.label)}">
-            <span class="rx-e">${r.emoji}</span><span>${counts[r.id]}</span>
-          </button>`).join("")}
-      </div>`;
-  };
-  draw();
-
-  box.onclick = async e => {
-    const b = e.target.closest(".rx"); if (!b) return;
-    const id = b.dataset.id, mine = getMine(), prev = mine[slug];
-
-    if (prev === id) {                                 // clicked the same one → undo
-      counts[id] = Math.max(0, counts[id] - 1);
-      delete mine[slug];
-    } else {                                           // new pick → move my vote
-      if (prev) counts[prev] = Math.max(0, counts[prev] - 1);
-      counts[id]++;
-      mine[slug] = id;
-    }
-    saveMine(mine);
-    draw();                                            // update the screen right away
-
-    try {                                              // then save to the database
-      if (prev) await sendVote(slug, prev, false);
-      if (prev !== id) await sendVote(slug, id, true);
-    } catch (err) { /* if it fails, the real count appears next time the page loads */ }
-  };
 }
 
 /* ============ ROUTER (decides which page to show from the web address) ============ */
