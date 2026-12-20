@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Malmignatta's Blog</title>
+<title>Your Blog</title>
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,6 +31,14 @@
     --gold:#FFC83D;         /* gold */
     --green:#00FF9C;        /* neon green */
     --line:#1a1a22;        /* thin borders */
+
+    /* ---- TITLE LOOK (the big name at the top) ---- */
+    --logo-size:clamp(20px,5.6vw,40px);   /* size: make the numbers bigger/smaller */
+    --logo-spacing:.14em;                 /* space between letters */
+    --logo-c1:#C84BFF;                    /* gradient start (left) */
+    --logo-c2:#FFD84D;                    /* gradient middle */
+    --logo-c3:#22FFA8;                    /* gradient end (right) */
+    --logo-glow:rgba(176,38,255,.8);      /* glow color around the letters */
     --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
     --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
   }
@@ -46,7 +54,7 @@
 
   /* ---- header + navigation ---- */
   header{padding:72px 0 40px;text-align:center}
-  .logo{font-family:var(--mono);font-weight:700;font-size:clamp(20px,5.6vw,40px);letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#C84BFF 0%,#FFD84D 50%,#22FFA8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px rgba(176,38,255,.8)) drop-shadow(0 0 22px rgba(176,38,255,.5));display:inline-block}
+  .logo{font-family:var(--mono);font-weight:700;font-size:var(--logo-size);letter-spacing:var(--logo-spacing);text-transform:uppercase;background:linear-gradient(90deg,var(--logo-c1),var(--logo-c2),var(--logo-c3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px var(--logo-glow)) drop-shadow(0 0 22px var(--logo-glow));display:inline-block}
   .logo,.logo:hover{color:transparent;text-shadow:none}
   .tagline{font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:var(--purple);margin-top:10px;text-transform:lowercase;text-shadow:0 0 10px rgba(176,38,255,.6)}
   .rule{height:2px;border:0;margin:36px auto 0;max-width:420px;background:linear-gradient(90deg,transparent,var(--purple),var(--gold),var(--green),transparent);box-shadow:0 0 14px rgba(176,38,255,.5)}
