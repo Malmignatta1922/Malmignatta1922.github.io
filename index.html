@@ -16,7 +16,7 @@
        PART C · SETTINGS → blog name, tagline, author
        PART D · ABOUT    → your about text + links
        PART E · QUOTES   → your quotes
-       PART F · POSTS    → your blog posts and their tags
+       PART F · POSTS    → WRITE YOUR POSTS HERE (copy, paste, fill in)
        PART G · ENGINE   → the code that makes it all work (rarely touch)
      ====================================================================== -->
 
@@ -35,10 +35,10 @@
     /* ---- TITLE LOOK (the big name at the top) ---- */
     --logo-size:clamp(20px,5.6vw,40px);   /* size: make the numbers bigger/smaller */
     --logo-spacing:.14em;                 /* space between letters */
-    --logo-c1:#C84BFF;                    /* gradient start (left) */
-    --logo-c2:#FFD84D;                    /* gradient middle */
-    --logo-c3:#22FFA8;                    /* gradient end (right) */
-    --logo-glow:rgba(176,38,255,.8);      /* glow color around the letters */
+    --logo-c1:#C84BFF;                    /* gradient start (left)   - use #hex colors */
+    --logo-c2:#FFD84D;                    /* gradient middle         - use #hex colors */
+    --logo-c3:#22FFA8;                    /* gradient end (right)    - use #hex colors */
+    --logo-glow-blur:20px;                /* how far the glow spreads: bigger = more glow, 0 = none */
     --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
     --sans:'Inter',system-ui,-apple-system,Segoe UI,sans-serif;
   }
@@ -54,8 +54,8 @@
 
   /* ---- header + navigation ---- */
   header{padding:72px 0 40px;text-align:center}
-  .logo{font-family:var(--mono);font-weight:700;font-size:var(--logo-size);letter-spacing:var(--logo-spacing);text-transform:uppercase;background:linear-gradient(90deg,var(--logo-c1),var(--logo-c2),var(--logo-c3));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 6px var(--logo-glow)) drop-shadow(0 0 22px var(--logo-glow));display:inline-block}
-  .logo,.logo:hover{color:transparent;text-shadow:none}
+  .logo{font-family:var(--mono);font-weight:700;font-size:var(--logo-size);letter-spacing:var(--logo-spacing);text-transform:uppercase;display:inline-block}
+  .logo .ch{color:var(--k);text-shadow:0 0 calc(var(--logo-glow-blur) * .3) var(--k),0 0 var(--logo-glow-blur) var(--k),0 0 calc(var(--logo-glow-blur) * 2) color-mix(in srgb,var(--k) 55%,transparent)}
   .tagline{font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:var(--purple);margin-top:10px;text-transform:lowercase;text-shadow:0 0 10px rgba(176,38,255,.6)}
   .rule{height:2px;border:0;margin:36px auto 0;max-width:420px;background:linear-gradient(90deg,transparent,var(--purple),var(--gold),var(--green),transparent);box-shadow:0 0 14px rgba(176,38,255,.5)}
   nav{display:flex;justify-content:center;gap:28px;margin-top:26px;font-family:var(--mono);font-size:13px;letter-spacing:.15em;text-transform:uppercase}
@@ -93,7 +93,9 @@
   .quote-card::after{content:"\201C";position:absolute;right:20px;top:-14px;font:700 120px var(--mono);color:var(--gold);opacity:.12;pointer-events:none}
   .q-text{font-size:20px;line-height:1.55;font-style:italic;color:var(--text);text-shadow:0 0 18px rgba(176,38,255,.25)}
   .q-foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase}
-  .q-author{color:var(--green)}
+  .q-trans{margin-top:8px;font-size:14px;line-height:1.5;font-style:normal;color:var(--muted)}
+  .q-author{color:var(--green);padding-right:16px}
+  .q-source{color:var(--muted);letter-spacing:.08em}
   .q-shuffle{background:none;border:0;color:var(--muted);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;transition:.2s}
   .q-shuffle:hover{color:var(--gold)}
   .quotes-page .quote-card{margin-bottom:22px}
@@ -117,6 +119,7 @@
   article .body pre code{background:none;border:0;padding:0}
   article .body ul{margin:0 0 22px 22px}
   article .body li{margin-bottom:6px}
+  article .body img{max-width:100%;height:auto;border-radius:10px;margin:8px 0 22px;border:1px solid var(--line)}
   .back{display:inline-block;margin-top:40px;font-family:var(--mono);font-size:13px;letter-spacing:.1em}
 
   /* ---- about page ---- */
@@ -164,7 +167,7 @@ const SETTINGS = {
    Plain HTML inside the backticks. Add as many <p> paragraphs as you like. */
 const ABOUT = {
   html: `
-    <p>Hi, I am Malmignatta1922, I'm from Italy and my interests are: Politics; Religion; Nature (insects and arachnids the most); History and Geography.
+    <p>Hi, I am Malmignatta1922, I'm from Italy and my interests are: Politics; Religion; Nature (insects and arachnids the most); History and Geography.</p>
   `,
   links: [                                         // add/remove links here
     { label: "Nothing for now", url: "" },
@@ -174,70 +177,130 @@ const ABOUT = {
 /* ======================= PART E · QUOTES =======================
    One random quote shows on the home page (click ↻ to shuffle).
    All of them are listed on the Quotes page.
+   FIELDS
+     text        → the quote
+     translation → OPTIONAL. If the quote is not in English, put the English
+                   version here and it shows in small text under the quote.
+                   For English quotes just delete this part.
+     author      → who said it
+     source      → OPTIONAL. Where it comes from. Shows in (parentheses)
+                   next to the author. Delete it if you don't want one.
    - To ADD one:    copy a { ... }, line and edit it.
    - To REMOVE one: delete its { ... }, line. */
 const QUOTES = [
-  { text: "Memento mori.",       author: "Romans" },
-  { text: "Add as many quotes as you want.",           author: "You"     },
-  { text: "Small and simple beats big and messy.",     author: "Anonymous" }
+  { text: "Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura.", translation: "Midway upon the journey of our life, I found myself in a dark forest.", author: "Dante Alighieri", source: "Inferno, Canto I" },
+  { text: "Fatti non foste a viver come bruti, ma per seguir virtute e canoscenza.", translation: "You were not made to live as brutes, but to pursue virtue and knowledge.", author: "Dante Alighieri", source: "Inferno, Canto XXVI" },
+  { text: "Sunt lacrimae rerum et mentem mortalia tangunt.", translation: "There are tears for what happens, and mortal things touch the mind.", author: "Virgil", source: "Aeneid, Book I" },
+  { text: "Forsan et haec olim meminisse iuvabit.", translation: "Perhaps one day it will be a joy to remember even this.", author: "Virgil", source: "Aeneid, Book I" },
+  { text: "It is not that we have a short time to live, but that we waste a lot of it.", author: "Seneca", source: "On the Shortness of Life" },
+  { text: "What stands in the way becomes the way.", author: "Marcus Aurelius", source: "Meditations, Book 5" },
+  { text: "Very little is needed to make a happy life; it is all within yourself, in your way of thinking.", author: "Marcus Aurelius", source: "Meditations, Book 7" },
+  { text: "Whoever fights monsters should see to it that in the process he does not become a monster.", author: "Friedrich Nietzsche", source: "Beyond Good and Evil, section 146" },
+  { text: "The eternal silence of these infinite spaces frightens me.", author: "Blaise Pascal", source: "Pensées" },
+  { text: "All the unhappiness of men arises from one single fact, that they cannot stay quietly in their own chamber.", author: "Blaise Pascal", source: "Pensées" },
+  { text: "Endless forms most beautiful and most wonderful have been, and are being, evolved.", author: "Charles Darwin", source: "On the Origin of Species" },
+  { text: "Heaven is under our feet as well as over our heads.", author: "Henry David Thoreau", source: "Walden" },
+  { text: "No man ever steps in the same river twice, for it is not the same river and he is not the same man.", author: "Heraclitus", source: "attributed, as paraphrased by Plato in Cratylus" },
+  { text: "Homo sum, humani nihil a me alienum puto.", translation: "I am human, and nothing human is foreign to me.", author: "Terence", source: "The Self-Tormentor" },
+  { text: "Non est ad astra mollis e terris via.", translation: "There is no easy road from the earth to the stars.", author: "Seneca", source: "Hercules Furens" }
 ];
 
-/* ======================= PART F · POSTS =======================
-   HOW TO ADD A POST
-     1. Copy one whole { ... }, block below.
-     2. Paste it at the TOP of the list (newest first).
-     3. Change slug, title, date, tags, excerpt and body.
-   FIELDS
-     slug    → the post's web address. Lowercase, dashes, no spaces,
-               must be UNIQUE, and try not to change it later (old links would break).
-     date    → YYYY-MM-DD
-     tags    → a list like ["essay", "writing"]
-     excerpt → short teaser shown on the home page
-     body    → the full post, written as HTML inside the backticks
-   TAGS
-     There is no separate tag list. Tags are collected automatically from
-     the posts. To add a tag, type it in a post's tags. To remove a tag,
-     delete it from the posts that have it. When no post uses it, it
-     disappears from the filter chips by itself.
+/* ======================= PART F · WRITE YOUR POSTS HERE =======================
+
+   ★ HOW TO WRITE A NEW POST (3 steps)
+     1. Copy the whole "COPY ME" block just below.
+     2. Paste it under the line  ▼▼▼ NEW POSTS GO HERE ▼▼▼
+     3. Fill in title, date, tags and write your text. Done. Save and upload.
+
+   ── COPY ME ─────────────────────────────────────────
+   post({
+     title: "Your title",
+     date: "2026-12-20",
+     tags: ["Journal"],
+     text: `
+   Write your post here, like a normal note.
+
+   A blank line starts a new paragraph.
+     `
+   });
+   ────────────────────────────────────────────────────
+
+   WHAT EACH PART MEANS
+     title → the post's title
+     date  → YYYY-MM-DD. Leave it out and today's date is used.
+     tags  → one or more from your TAGS list below, like ["Nature", "Journal"]
+     text  → your post, written between the two backticks ( ` )
+
+   HOW TO FORMAT INSIDE text
+     blank line          → new paragraph
+     ## Big heading      → a heading
+     **bold**            → bold
+     *italic*            → italic
+     [click me](https://example.com)   → a link
+     ![photo](photo.jpg)               → a picture (upload the picture to your repo)
+     > some quote        → a quote block
+     - item              → a list (one "- " per line)
+     You can also type normal HTML (like <br>) anywhere if you need it.
+     Don't type a backtick ( ` ) or the two characters $ and { together inside text.
+
+   OPTIONAL EXTRAS (add inside post({ ... }) only if you want them)
+     excerpt: "..."    → the short teaser on the home page (by default it is
+                         the first lines of your post)
+     draft: true       → hides the post while you are still writing it
+     slug: "my-link"   → custom web address (by default made from the title)
+
    SEARCH
      Search matches title, date and tags. A post only shows if it matches
      EVERYTHING selected, so a post with only one of two chosen tags is hidden. */
-const POSTS = [
-  {
-    slug: "my-newest-post",
-    title: "My Newest Post",
-    date: "2026-12-20",
-    tags: ["essay", "writing"],
-    excerpt: "A one or two line teaser that shows up on the home page.",
-    body: `
-      <p>This is the first paragraph. Normal HTML works: <strong>bold</strong>, <em>italic</em>, <a href="https://github.com">links</a> and <code>inline code</code>.</p>
-      <h3>A subheading</h3>
-      <p>Another paragraph under the subheading.</p>
-      <blockquote>A quote or key idea goes here.</blockquote>
-      <pre><code>console.log("code blocks work too");</code></pre>
-      <ul>
-        <li>Lists work</li>
-        <li>Like this</li>
-      </ul>
-    `
-  },
-  {
-    slug: "second-post",
-    title: "A Second Post",
-    date: "2026-12-12",
-    tags: ["notes", "writing"],
-    excerpt: "Short notes from the week.",
-    body: `<p>Write your second post here.</p>`
-  },
-  {
-    slug: "third-post",
-    title: "A Third Post",
-    date: "2026-12-01",
-    tags: ["idea", "notes"],
-    excerpt: "An idea worth keeping.",
-    body: `<p>Write your third post here.</p>`
-  }
-];
+
+/* YOUR TAGS - these are the filter chips. Add, remove or rename them here. */
+const TAGS = ["Nature", "Politics", "Religion", "Personal", "Journal"];
+
+const POSTS = [];
+function post(p) { POSTS.push(p); }
+
+// ▼▼▼ NEW POSTS GO HERE (any order, they sort themselves by date) ▼▼▼
+
+post({
+  title: "My Newest Post",
+  date: "2026-12-20",
+  tags: ["Journal", "Personal"],
+  text: `
+This is my first paragraph. I can write **bold**, *italic* and [links](https://github.com) without any code.
+
+A blank line makes a new paragraph.
+
+## A heading
+
+Another paragraph under the heading.
+
+> A quote or key idea goes here.
+
+- Lists work
+- Like this
+  `
+});
+
+post({
+  title: "A Second Post",
+  date: "2026-12-12",
+  tags: ["Nature", "Journal"],
+  text: `
+Short notes from the week. Write your second post here.
+  `
+});
+
+post({
+  title: "A Third Post",
+  date: "2026-12-01",
+  tags: ["Politics", "Religion"],
+  text: `
+An idea worth keeping. Write your third post here.
+  `
+});
+
+// ▲▲▲ NEW POSTS GO ABOVE THIS LINE ▲▲▲
+
 
 /* ======================= PART G · ENGINE =======================
    Everything below makes the site work. You can leave it alone. */
@@ -252,18 +315,93 @@ const fmt = d => new Date(d + "T00:00:00").toLocaleDateString("en-US", { year: "
 // "2026-12-20" → "Sunday, December 20, 2026" (so searching "december" or "sunday" works)
 const longDate = d => new Date(d + "T00:00:00").toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", weekday: "long" });
 
-/* ---------- tags are built automatically from the posts ---------- */
-POSTS.forEach(p => { p.tags = (p.tags || []).map(t => String(t).trim()).filter(Boolean); });
-const ALL_TAGS = [...new Set(POSTS.flatMap(p => p.tags))].sort((a, b) => a.localeCompare(b));
+/* ---------- your simple text → nice HTML ---------- */
+function inlineMd(t) {
+  return t
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1">')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+}
+function mdToHtml(src) {
+  const lines = src.replace(/\r/g, "").trim().split("\n").map(l => l.trim());
+  const out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l) { i++; continue; }
+    const h = l.match(/^#{1,3}\s+(.*)/);
+    if (h) { out.push(`<h3>${inlineMd(h[1])}</h3>`); i++; continue; }
+    if (l.startsWith(">")) {
+      const q = [];
+      while (i < lines.length && lines[i].startsWith(">")) q.push(lines[i++].replace(/^>\s?/, ""));
+      out.push(`<blockquote>${inlineMd(q.join(" "))}</blockquote>`); continue;
+    }
+    if (/^[-*]\s/.test(l)) {
+      const items = [];
+      while (i < lines.length && /^[-*]\s/.test(lines[i])) items.push(lines[i++].replace(/^[-*]\s+/, ""));
+      out.push("<ul>" + items.map(x => `<li>${inlineMd(x)}</li>`).join("") + "</ul>"); continue;
+    }
+    const para = [];
+    while (i < lines.length && lines[i] && !/^(#{1,3}\s|>|[-*]\s)/.test(lines[i])) para.push(lines[i++]);
+    out.push(`<p>${inlineMd(para.join(" "))}</p>`);
+  }
+  return out.join("\n");
+}
+// short teaser from the first normal paragraph
+function makeExcerpt(src) {
+  const blocks = src.replace(/\r/g, "").trim().split(/\n\s*\n/).map(b => b.trim());
+  const first = blocks.find(b => b && !/^(#|>|[-*]\s|!\[)/.test(b)) || blocks[0] || "";
+  const plain = first.replace(/!\[[^\]]*\]\([^)]*\)/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+                     .replace(/<[^>]+>/g, "").replace(/[*#>]/g, "").replace(/\s+/g, " ").trim();
+  return plain.length > 150 ? plain.slice(0, 150).replace(/\s+\S*$/, "") + "…" : plain;
+}
+const slugify = t => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "post";
+
+/* ---------- finish every post: slug, date, teaser, html, tags ---------- */
+const canon = t => TAGS.find(x => x.toLowerCase() === t.toLowerCase()) || t;   // "nature" → "Nature"
+for (let i = POSTS.length - 1; i >= 0; i--) if (POSTS[i].draft) POSTS.splice(i, 1);   // hide drafts
+const usedSlugs = new Set();
+POSTS.forEach(p => {
+  p.date = p.date || new Date().toISOString().slice(0, 10);
+  let slug = p.slug || slugify(p.title || "post"), base = slug, n = 2;
+  while (usedSlugs.has(slug)) slug = base + "-" + n++;
+  usedSlugs.add(slug); p.slug = slug;
+  p.html = p.html || p.body || mdToHtml(p.text || "");
+  p.excerpt = p.excerpt || makeExcerpt(p.text || "");
+  p.tags = (p.tags || []).map(t => canon(String(t).trim())).filter(Boolean);
+});
+POSTS.sort((a, b) => b.date.localeCompare(a.date));                              // newest first
+
+/* ---------- tags: the TAGS list (in order) + any extra tag a post uses ---------- */
+const ALL_TAGS = [...new Set([...TAGS, ...POSTS.flatMap(p => p.tags)])];
 const tagClass = {};                                   // gives every tag a color: c0 / c1 / c2
 ALL_TAGS.forEach((t, i) => { tagClass[t] = "c" + (i % 3); });
 
 /* what is currently typed / selected in the search area */
 const state = { q: "", tags: [] };
 
+/* ---------- title: every letter gets its own color from the gradient + its own glow ---------- */
+const hexToRgb = h => { h = h.trim().replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join(""); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+const mixRgb = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+function paintTitle() {
+  const css = getComputedStyle(document.documentElement);
+  const c = [1, 2, 3].map(n => hexToRgb(css.getPropertyValue("--logo-c" + n)));   // the 3 gradient colors
+  const chars = [...SETTINGS.name];
+  const last = Math.max(1, chars.length - 1);
+  const el = document.getElementById("logo");
+  el.setAttribute("aria-label", SETTINGS.name);
+  el.innerHTML = chars.map((ch, i) => {
+    if (ch === " ") return " ";
+    const t = i / last;
+    const rgb = t < .5 ? mixRgb(c[0], c[1], t * 2) : mixRgb(c[1], c[2], (t - .5) * 2);
+    return `<span class="ch" aria-hidden="true" style="--k:rgb(${rgb.join(",")})">${esc(ch)}</span>`;
+  }).join("");
+}
+
 /* ---------- apply SETTINGS to the page ---------- */
 function applySettings() {
-  document.getElementById("logo").textContent = SETTINGS.name;
+  paintTitle();
   document.getElementById("tagline").textContent = SETTINGS.tagline;
   document.getElementById("author").textContent = SETTINGS.author;
   document.getElementById("year").textContent = new Date().getFullYear();
@@ -322,8 +460,9 @@ function quoteHTML(q, withShuffle) {
   return `
     <div class="quote-card">
       <p class="q-text">${esc(q.text)}</p>
+      ${q.translation ? `<p class="q-trans">${esc(q.translation)}</p>` : ""}
       <div class="q-foot">
-        <span class="q-author">— ${esc(q.author)}</span>
+        <span class="q-author">— ${esc(q.author)}${q.source ? ` <span class="q-source">(${esc(q.source)})</span>` : ""}</span>
         ${withShuffle ? `<button type="button" class="q-shuffle" id="shuffle">↻ shuffle</button>` : ""}
       </div>
     </div>`;
@@ -380,7 +519,7 @@ function single(slug) {
     <article class="fade">
       ${metaRow(p, true)}
       <h1>${esc(p.title)}</h1>
-      <div class="body">${p.body}</div>
+      <div class="body">${p.html}</div>
       <a class="back" href="#/">← all posts</a>
     </article>`;
 }
