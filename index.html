@@ -50,7 +50,33 @@
   ::selection{background:var(--purple);color:#000}
   a{color:var(--green);text-decoration:none;transition:.2s}
   a:hover{color:var(--gold);text-shadow:0 0 12px rgba(255,200,61,.6)}
-  .wrap{max-width:680px;margin:0 auto;padding:0 24px}
+  .wrap{max-width:1020px;margin:0 auto;padding:0 24px}
+
+  /* ---- layout: posts + pinned side column ---- */
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"pins" "main"}
+  .layout main{grid-area:main}
+  .layout .pins{grid-area:pins}
+  .layout.no-pins{max-width:680px;margin:0 auto}
+  .layout.no-pins .pins{display:none}
+  @media (min-width:900px){
+    .layout.has-pins{grid-template-columns:minmax(0,1fr) 260px;grid-template-areas:"main pins";column-gap:56px}
+    .pins{position:sticky;top:24px;align-self:start;margin-top:6px}      /* stays in view while you scroll */
+  }
+
+  /* ---- pinned posts ---- */
+  .pins-title{font:12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;text-shadow:0 0 10px rgba(255,200,61,.5)}
+  .pin-list{display:flex;flex-direction:column;gap:10px}
+  .pin{position:relative;display:block;padding:14px 16px 14px 20px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,#09090f,#000);color:var(--text);transition:.2s;overflow:hidden}
+  .pin::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--purple),var(--gold),var(--green))}
+  .pin:hover{color:var(--text);text-shadow:none;border-color:var(--purple);box-shadow:0 0 16px rgba(176,38,255,.35)}
+  .pin.on{border-color:var(--green);box-shadow:0 0 14px rgba(0,255,156,.3)}
+  .pin-date{display:block;font:11px var(--mono);letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+  .pin-name{display:block;margin-top:4px;font-size:15px;line-height:1.4;font-weight:600}
+  @media (max-width:899px){                                              /* phones & tablets: swipeable strip above the posts */
+    .pins{margin-bottom:26px}
+    .pin-list{flex-direction:row;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -24px;padding:0 24px 10px}
+    .pin{flex:0 0 min(78%,260px);scroll-snap-align:start}
+  }
 
   /* ---- header + navigation ---- */
   header{padding:72px 0 40px;text-align:center}
@@ -148,7 +174,10 @@
     </nav>
   </header>
 
-  <main id="app"></main>
+  <div class="layout" id="layout">
+    <main id="app"></main>
+    <aside class="pins" id="pins" aria-label="Pinned posts"></aside>
+  </div>
 
   <footer>© <span id="year"></span> · written by <span id="author"></span></footer>
 </div>
@@ -233,6 +262,7 @@ const QUOTES = [
      text  → your post, written between the two backticks ( ` )
 
    HOW TO FORMAT INSIDE text
+     Enter (new line)    → a line break inside the same paragraph
      blank line          → new paragraph
      ## Big heading      → a heading
      **bold**            → bold
@@ -249,6 +279,9 @@ const QUOTES = [
                          the first lines of your post)
      draft: true       → hides the post while you are still writing it
      slug: "my-link"   → custom web address (by default made from the title)
+     pinned: true      → PINS the post to the side (on phones: a swipe strip above the posts)
+     pinned: 1         → same, and sets the order (1 = first, 2 = second ...)
+                         To unpin, delete the line or write pinned: false.
 
    SEARCH
      Search matches title, date and tags. A post only shows if it matches
@@ -286,6 +319,7 @@ post({
   title: "How do TAGS work",
   date: "2026-12-20",
   tags: ["Blog"],
+  pinned: true,
   text: ` 
   Hello everyone, I'm going to explain what I'm going to use my tags for.
 
@@ -347,7 +381,7 @@ function mdToHtml(src) {
     }
     const para = [];
     while (i < lines.length && lines[i] && !/^(#{1,3}\s|>|[-*]\s)/.test(lines[i])) para.push(lines[i++]);
-    out.push(`<p>${inlineMd(para.join(" "))}</p>`);
+    out.push(`<p>${inlineMd(para.join("<br>"))}</p>`);
   }
   return out.join("\n");
 }
@@ -375,6 +409,27 @@ POSTS.forEach(p => {
   p.tags = (p.tags || []).map(t => canon(String(t).trim())).filter(Boolean);
 });
 POSTS.sort((a, b) => b.date.localeCompare(a.date));                              // newest first
+
+/* ---------- pinned posts (pinned: true / pinned: 1 ...) ---------- */
+const pinOrder = p => typeof p.pinned === "number" ? p.pinned : 999;
+const PINNED_POSTS = POSTS.filter(p => p.pinned)
+  .sort((a, b) => pinOrder(a) - pinOrder(b) || b.date.localeCompare(a.date));
+
+function renderPins(activeSlug) {
+  const has = PINNED_POSTS.length > 0;
+  const layout = document.getElementById("layout");
+  layout.classList.toggle("has-pins", has);
+  layout.classList.toggle("no-pins", !has);
+  document.getElementById("pins").innerHTML = has ? `
+    <div class="pins-title">📌 Pinned</div>
+    <div class="pin-list">
+      ${PINNED_POSTS.map(p => `
+        <a class="pin ${p.slug === activeSlug ? "on" : ""}" href="#/post/${p.slug}">
+          <span class="pin-date">${fmt(p.date)}</span>
+          <span class="pin-name">${esc(p.title)}</span>
+        </a>`).join("")}
+    </div>` : "";
+}
 
 /* ---------- tags: the TAGS list (in order) + any extra tag a post uses ---------- */
 const ALL_TAGS = [...new Set([...TAGS, ...POSTS.flatMap(p => p.tags)])];
@@ -558,6 +613,8 @@ function route() {
                    (page !== "about" && page !== "quotes" && a.dataset.nav === "home");
     a.classList.toggle("active", active);
   });
+
+  renderPins(page === "post" ? arg : null);
 
   if (page === "post") single(arg);
   else if (page === "tag") {                           // clicked a tag inside a post
